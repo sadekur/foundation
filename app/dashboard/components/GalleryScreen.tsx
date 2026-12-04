@@ -1,7 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, CheckSquare, Download, ExternalLink, EyeOff, ImagePlus, Play, Tag, Trash2 } from "lucide-react";
+import type { KeyboardEvent, MouseEvent } from "react";
+import {
+  Check,
+  CheckSquare,
+  Download,
+  EyeOff,
+  Grid3x3,
+  ImagePlus,
+  LayoutGrid,
+  Play,
+  Search,
+  Tag,
+  Trash2,
+  Video,
+  X,
+} from "lucide-react";
 import type { User } from "firebase/auth";
 import {
   addDoc,
@@ -16,13 +31,23 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { getGalleryItemProjectSlugs } from "@/lib/gallery";
-import { getYouTubeThumbnailUrl } from "@/lib/youtubeVideo";
-import type { GalleryItem } from "@/types";
+import type { GalleryItem, GalleryItemType } from "@/types";
 import AddGalleryItemModal from "./AddGalleryItemModal";
 import DeleteConfirmationModal from "./DeleteConfirmationModal";
+import GalleryPreviewModal from "./GalleryPreviewModal";
 import GalleryProjectChecklist from "./GalleryProjectChecklist";
 import PageHeader from "./PageHeader";
 import { GALLERY_PROJECT_OPTIONS, getGalleryProjectTitle } from "./galleryProjectOptions";
+import {
+  GALLERY_TYPE_LABELS,
+  formatDuration,
+  formatGalleryDate,
+  formatGalleryMonth,
+  getGalleryDownloadUrl,
+  getGalleryFileName,
+  getGalleryMonthKey,
+  getGalleryThumbnailUrl,
+} from "./galleryMedia";
 
 // Waits this long after the last gallery change before asking the server to refresh the public
 // pages, so a queue of uploads (or a bulk delete) triggers one refresh, not one per item.
@@ -33,9 +58,19 @@ const ALL_PROJECTS = "all";
 // Filter value for items hidden from the public main gallery slider.
 const HIDDEN_FROM_MAIN = "hidden-from-main";
 
-// The `download` attribute is ignored for cross-origin URLs (browsers just open the file), so
-// ask Cloudinary for a Content-Disposition: attachment response via its fl_attachment flag.
-const getDownloadUrl = (url: string) => url.replace("/upload/", "/upload/fl_attachment/");
+type TypeFilter = "all" | GalleryItemType;
+type SortOrder = "newest" | "oldest";
+type ThumbSize = "small" | "large";
+
+// The grid renders this many items at a time ("Show more" adds another batch), so the page stays
+// quick however large the gallery grows. Search, filters and "Select all" still cover every item.
+const RENDER_BATCH = 60;
+const THUMB_SIZE_STORAGE_KEY = "admin-gallery-thumb-size";
+
+const GRID_CLASSES: Record<ThumbSize, string> = {
+  small: "grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2 xs:gap-3",
+  large: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 xs:gap-4",
+};
 
 // One hidden link click per file, spaced out so the browser treats them as separate downloads
 // (it may ask once to allow multiple downloads from this site).
@@ -43,13 +78,54 @@ const downloadItems = (targets: GalleryItem[]) => {
   targets.forEach((item, i) => {
     setTimeout(() => {
       const link = document.createElement("a");
-      link.href = getDownloadUrl(item.url);
+      link.href = getGalleryDownloadUrl(item.url);
       link.rel = "noopener";
       document.body.appendChild(link);
       link.click();
       link.remove();
     }, i * 500);
   });
+};
+
+// Everything the search box matches against: caption, project names, type, file format and
+// name, and the upload date written out ("4 Dec 2026", "December 2026").
+const getSearchText = (item: GalleryItem) =>
+  [
+    item.caption,
+    ...getGalleryItemProjectSlugs(item).map((slug) => getGalleryProjectTitle(slug) ?? slug),
+    getGalleryItemProjectSlugs(item).length === 0 ? "general" : null,
+    GALLERY_TYPE_LABELS[item.type],
+    item.format,
+    getGalleryFileName(item),
+    item.youtubeId,
+    formatGalleryDate(item.createdAt),
+    formatGalleryMonth(item.createdAt),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+// Small Cloudinary/YouTube thumbnail, falling back to the original file if the resized copy
+// can't be loaded (and to an icon for a video, whose original isn't an image).
+const GalleryThumb = ({ item, size }: { item: GalleryItem; size: number }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed && item.type === "video") {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gray-800 text-gray-300">
+        <Video size={24} />
+      </div>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- admin-only preview grid, not worth next/image here
+    <img
+      src={failed ? item.url : getGalleryThumbnailUrl(item, size)}
+      onError={() => setFailed(true)}
+      alt={item.caption ?? ""}
+      className="w-full h-full object-cover"
+      loading="lazy"
+    />
+  );
 };
 
 interface GalleryScreenProps {
@@ -66,11 +142,20 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [projectFilter, setProjectFilter] = useState(ALL_PROJECTS);
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [thumbSize, setThumbSize] = useState<ThumbSize>("small");
+  const [renderLimit, setRenderLimit] = useState(RENDER_BATCH);
+  // Tracked by id, not index, so the popup stays on the same item while the list changes.
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [assignTarget, setAssignTarget] = useState<GalleryItem | null>(null);
   const [assignSlugs, setAssignSlugs] = useState<string[]>([]);
   const [assignInMain, setAssignInMain] = useState(true);
   const [isAssigning, setIsAssigning] = useState(false);
   const revalidateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Anchor for shift-click range selection.
+  const lastSelectedId = useRef<string | null>(null);
 
   // The public gallery pages are ISR-cached for up to 5 minutes; this makes a change show up on
   // the next visit instead. Best effort: if it fails, the pages still refresh on their own.
@@ -90,15 +175,93 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
     }, REVALIDATE_DELAY_MS);
   }, [user]);
 
-  const visibleItems =
-    projectFilter === ALL_PROJECTS
-      ? items
-      : projectFilter === HIDDEN_FROM_MAIN
-      ? items.filter((item) => item.hideFromMainGallery)
-      : items.filter((item) => {
-          const slugs = getGalleryItemProjectSlugs(item);
-          return projectFilter === "" ? slugs.length === 0 : slugs.includes(projectFilter);
-        });
+  useEffect(() => {
+    const saved = localStorage.getItem(THUMB_SIZE_STORAGE_KEY);
+    if (saved === "small" || saved === "large") setThumbSize(saved);
+  }, []);
+
+  const changeThumbSize = (size: ThumbSize) => {
+    setThumbSize(size);
+    localStorage.setItem(THUMB_SIZE_STORAGE_KEY, size);
+  };
+
+  const projectFilteredItems = useMemo(
+    () =>
+      projectFilter === ALL_PROJECTS
+        ? items
+        : projectFilter === HIDDEN_FROM_MAIN
+          ? items.filter((item) => item.hideFromMainGallery)
+          : items.filter((item) => {
+              const slugs = getGalleryItemProjectSlugs(item);
+              return projectFilter === "" ? slugs.length === 0 : slugs.includes(projectFilter);
+            }),
+    [items, projectFilter]
+  );
+
+  const typeCounts = useMemo(() => {
+    const counts: Record<GalleryItemType, number> = { image: 0, video: 0, youtube: 0 };
+    projectFilteredItems.forEach((item) => counts[item.type]++);
+    return counts;
+  }, [projectFilteredItems]);
+
+  // Every item matching the current filters, in display order. Select all, bulk actions and the
+  // popup's prev/next all work on this full list, not just the rendered batch.
+  const visibleItems = useMemo(() => {
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const filtered = projectFilteredItems.filter((item) => {
+      if (typeFilter !== "all" && item.type !== typeFilter) return false;
+      if (words.length === 0) return true;
+      const text = getSearchText(item);
+      return words.every((word) => text.includes(word));
+    });
+    // The snapshot is already newest first.
+    return sortOrder === "oldest" ? [...filtered].reverse() : filtered;
+  }, [projectFilteredItems, typeFilter, search, sortOrder]);
+
+  const renderedItems = visibleItems.slice(0, renderLimit);
+
+  // Month sections for the rendered batch. Counts come from the full filtered list, so a month
+  // split by "Show more" still shows its real total.
+  const monthCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    visibleItems.forEach((item) => {
+      const key = getGalleryMonthKey(item.createdAt);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+    return counts;
+  }, [visibleItems]);
+
+  const monthGroups: { key: string; label: string; items: GalleryItem[] }[] = [];
+  renderedItems.forEach((item) => {
+    const key = getGalleryMonthKey(item.createdAt);
+    const last = monthGroups[monthGroups.length - 1];
+    if (last?.key === key) last.items.push(item);
+    else monthGroups.push({ key, label: formatGalleryMonth(item.createdAt), items: [item] });
+  });
+
+  const filtersActive = projectFilter !== ALL_PROJECTS || typeFilter !== "all" || search.trim() !== "";
+
+  // Any filter change clears the selection, so "Delete selected" can't reach items the new
+  // filter hides, and starts the grid again from its first batch.
+  const resetView = () => {
+    setSelectedIds(new Set());
+    lastSelectedId.current = null;
+    setRenderLimit(RENDER_BATCH);
+  };
+
+  const clearFilters = () => {
+    setProjectFilter(ALL_PROJECTS);
+    setTypeFilter("all");
+    setSearch("");
+    resetView();
+  };
+
+  const previewIndex = previewId ? visibleItems.findIndex((item) => item.id === previewId) : -1;
+
+  // Closes the popup if its item disappears some other way (filter change, deleted elsewhere).
+  useEffect(() => {
+    if (previewId && previewIndex === -1) setPreviewId(null);
+  }, [previewId, previewIndex]);
 
   // Memoized so AddGalleryItemModal's open-time reset effect sees a stable array.
   const uploadDefaultSlugs = useMemo(
@@ -157,26 +320,43 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
   const exitSelectMode = () => {
     setSelectMode(false);
     setSelectedIds(new Set());
+    lastSelectedId.current = null;
   };
 
-  const toggleSelected = (id: string) => {
+  // Shift-click selects everything between the last clicked item and this one.
+  const toggleSelected = (id: string, extendRange: boolean) => {
+    const anchorIndex = lastSelectedId.current ? visibleItems.findIndex((item) => item.id === lastSelectedId.current) : -1;
+    const targetIndex = visibleItems.findIndex((item) => item.id === id);
     setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (extendRange && anchorIndex !== -1 && targetIndex !== -1) {
+        const [from, to] = anchorIndex < targetIndex ? [anchorIndex, targetIndex] : [targetIndex, anchorIndex];
+        visibleItems.slice(from, to + 1).forEach((item) => next.add(item.id));
+      } else if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+    lastSelectedId.current = id;
+  };
+
+  const setGroupSelected = (groupItems: GalleryItem[], selected: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      groupItems.forEach((item) => (selected ? next.add(item.id) : next.delete(item.id)));
       return next;
     });
   };
 
   const allVisibleSelected = visibleItems.length > 0 && visibleItems.every((item) => selectedIds.has(item.id));
 
-  const toggleSelectAllVisible = () => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (allVisibleSelected) visibleItems.forEach((item) => next.delete(item.id));
-      else visibleItems.forEach((item) => next.add(item.id));
-      return next;
-    });
+  const toggleSelectAllVisible = () => setGroupSelected(visibleItems, !allVisibleSelected);
+
+  const handleCardActivate = (item: GalleryItem, event: MouseEvent | KeyboardEvent) => {
+    if (selectMode) toggleSelected(item.id, event.shiftKey);
+    else setPreviewId(item.id);
   };
 
   const deleteOne = async (item: GalleryItem, idToken: string) => {
@@ -202,6 +382,14 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
     setIsDeleting(true);
     setDeleteProgress(0);
     const failed: GalleryItem[] = [];
+    // If the popup is showing an item being deleted, move it on to the next surviving one
+    // (or the previous one at the end of the list) instead of closing it.
+    const targetIds = new Set(deleteTargets.map((item) => item.id));
+    const nextPreviewId =
+      previewId && targetIds.has(previewId)
+        ? (visibleItems.slice(previewIndex + 1).find((item) => !targetIds.has(item.id)) ??
+            visibleItems.slice(0, previewIndex).reverse().find((item) => !targetIds.has(item.id)))?.id ?? null
+        : previewId;
     try {
       const idToken = await user.getIdToken();
       for (const item of deleteTargets) {
@@ -219,6 +407,7 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
       failed.push(...deleteTargets);
     } finally {
       if (failed.length < deleteTargets.length) refreshPublicPages();
+      if (!failed.some((item) => item.id === previewId)) setPreviewId(nextPreviewId);
       setIsDeleting(false);
       setDeleteTargets([]);
       setSelectedIds((prev) => {
@@ -235,11 +424,15 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
     }
   };
 
+  const selectClass =
+    "p-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none";
+  const thumbPixels = thumbSize === "small" ? 320 : 480;
+
   return (
     <>
       <PageHeader
         title="Gallery"
-        description="Photos and videos shown on the website."
+        description="Photos and videos shown on the website. Click any item to preview it."
         actions={
           <button
             onClick={() => setShowAddModal(true)}
@@ -252,39 +445,128 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
       />
 
       <div>
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
-          <label htmlFor="gallery-project-filter" className="text-sm font-medium text-gray-700">
-            Show:
-          </label>
-          <select
-            id="gallery-project-filter"
-            value={projectFilter}
-            onChange={(e) => {
-              setProjectFilter(e.target.value);
-              // Don't let "Delete selected" reach items the new filter hides.
-              setSelectedIds(new Set());
-            }}
-            className="p-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-500 w-full sm:w-auto sm:max-w-xs"
-          >
-            <option value={ALL_PROJECTS}>All media ({items.length})</option>
-            <option value="">General only — no project</option>
-            <option value={HIDDEN_FROM_MAIN}>Hidden from main gallery</option>
-            {GALLERY_PROJECT_OPTIONS.map((option) => (
-              <option key={option.slug} value={option.slug}>
-                {option.title}
-              </option>
-            ))}
-          </select>
+        {/* Find: search + filters + view */}
+        <div className="mb-3 bg-white border border-gray-200 rounded-xl p-3 flex flex-col lg:flex-row lg:items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                resetView();
+              }}
+              placeholder="Search caption, project, type or date (e.g. Dec 2026)"
+              aria-label="Search gallery"
+              className="w-full pl-9 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+            {search && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  resetView();
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700"
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <select
+              value={projectFilter}
+              onChange={(e) => {
+                setProjectFilter(e.target.value);
+                resetView();
+              }}
+              aria-label="Filter by project"
+              className={`${selectClass} col-span-2 sm:col-span-1 sm:max-w-[16rem]`}
+            >
+              <option value={ALL_PROJECTS}>All projects ({items.length})</option>
+              <option value="">General only — no project</option>
+              <option value={HIDDEN_FROM_MAIN}>Hidden from main gallery</option>
+              {GALLERY_PROJECT_OPTIONS.map((option) => (
+                <option key={option.slug} value={option.slug}>
+                  {option.title}
+                </option>
+              ))}
+            </select>
+            <select
+              value={typeFilter}
+              onChange={(e) => {
+                setTypeFilter(e.target.value as TypeFilter);
+                resetView();
+              }}
+              aria-label="Filter by type"
+              className={selectClass}
+            >
+              <option value="all">All types</option>
+              <option value="image">Photos ({typeCounts.image})</option>
+              <option value="video">Videos ({typeCounts.video})</option>
+              <option value="youtube">YouTube links ({typeCounts.youtube})</option>
+            </select>
+            <select
+              value={sortOrder}
+              onChange={(e) => {
+                setSortOrder(e.target.value as SortOrder);
+                setRenderLimit(RENDER_BATCH);
+              }}
+              aria-label="Sort order"
+              className={selectClass}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+            <div className="col-span-2 sm:col-span-1 flex rounded-lg border border-gray-300 overflow-hidden w-fit">
+              {(
+                [
+                  ["small", Grid3x3, "Small thumbnails"],
+                  ["large", LayoutGrid, "Large thumbnails"],
+                ] as const
+              ).map(([size, Icon, label]) => (
+                <button
+                  key={size}
+                  onClick={() => changeThumbSize(size)}
+                  aria-pressed={thumbSize === size}
+                  aria-label={label}
+                  title={label}
+                  className={`p-2 ${thumbSize === size ? "bg-emerald-700 text-white" : "bg-white text-gray-600 hover:bg-gray-100"}`}
+                >
+                  <Icon size={16} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Result count + select / bulk actions */}
+        <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-2 min-h-[2.5rem]">
+          <p className="text-sm text-gray-600">
+            {filtersActive ? (
+              <>
+                <span className="font-semibold text-gray-900">{visibleItems.length}</span> of {items.length} items match
+                <button onClick={clearFilters} className="ml-2 text-emerald-700 font-medium hover:underline">
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-gray-900">{items.length}</span> items
+              </>
+            )}
+          </p>
           {items.length > 0 &&
             (selectMode ? (
               <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
                 <span className="text-sm text-gray-700 font-medium">{selectedIds.size} selected</span>
+                <span className="hidden md:inline text-xs text-gray-400">Shift-click to select a range</span>
                 <button
                   onClick={toggleSelectAllVisible}
                   disabled={visibleItems.length === 0}
                   className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-50"
                 >
-                  {allVisibleSelected ? "Deselect all" : "Select all"}
+                  {allVisibleSelected ? "Deselect all" : `Select all ${visibleItems.length}`}
                 </button>
                 <button
                   // YouTube links aren't files we host, so they're skipped.
@@ -295,7 +577,7 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
                   className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50"
                 >
                   <Download size={14} />
-                  Download selected
+                  Download
                 </button>
                 <button
                   onClick={() => setDeleteTargets(items.filter((item) => selectedIds.has(item.id)))}
@@ -329,136 +611,169 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
           </div>
         ) : visibleItems.length === 0 ? (
           <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">
-            No media for this project yet. Click &quot;Add Media&quot; to upload some, or tag existing items with the
-            tag button.
+            No media matches these filters.
+            <button onClick={clearFilters} className="ml-2 text-emerald-700 font-medium hover:underline">
+              Clear filters
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2 xs:gap-3">
-            {visibleItems.map((item) => {
-              const isSelected = selectedIds.has(item.id);
+          <div className="space-y-6">
+            {monthGroups.map((group) => {
+              const monthItems = visibleItems.filter((item) => getGalleryMonthKey(item.createdAt) === group.key);
+              const monthAllSelected = selectMode && monthItems.every((item) => selectedIds.has(item.id));
               return (
-              <div
-                key={item.id}
-                onClick={selectMode ? () => toggleSelected(item.id) : undefined}
-                className={`relative aspect-square rounded-md overflow-hidden bg-gray-100 border group ${
-                  selectMode ? "cursor-pointer" : ""
-                } ${isSelected ? "border-red-500 ring-2 ring-red-500" : "border-gray-200"}`}
-              >
-                {item.type === "youtube" && item.youtubeId ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- admin-only preview grid, not worth next/image here */}
-                    <img
-                      src={getYouTubeThumbnailUrl(item.youtubeId)}
-                      alt={item.caption ?? ""}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                    <span
-                      className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      <span className="flex items-center justify-center w-7 h-5 rounded-md bg-red-600 text-white shadow">
-                        <Play size={11} className="ml-0.5 fill-current" />
-                      </span>
-                    </span>
-                  </>
-                ) : item.type === "video" ? (
-                  <video src={item.url} className="w-full h-full object-cover" />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element -- admin-only preview grid, not worth next/image here
-                  <img src={item.url} alt={item.caption ?? ""} className="w-full h-full object-cover" loading="lazy" />
-                )}
-                {selectMode ? (
-                  <>
-                    {isSelected && <div className="absolute inset-0 bg-red-500/20 pointer-events-none" />}
-                    <span
-                      role="checkbox"
-                      aria-checked={isSelected}
-                      aria-label="Select item"
-                      className={`absolute top-1 right-1 w-5 h-5 rounded border-2 flex items-center justify-center ${
-                        isSelected ? "bg-red-600 border-red-600 text-white" : "bg-white/90 border-gray-400"
-                      }`}
-                    >
-                      {isSelected && <Check size={12} strokeWidth={3} />}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      onClick={() => setDeleteTargets([item])}
-                      className="absolute top-1 right-1 bg-white/90 text-red-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
-                      aria-label="Delete item"
-                      title="Delete item"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                    <button
-                      onClick={() => openAssign(item)}
-                      className="absolute top-1 left-1 bg-white/90 text-emerald-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
-                      aria-label="Change projects"
-                      title="Change projects"
-                    >
-                      <Tag size={12} />
-                    </button>
-                    {item.type === "youtube" ? (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`absolute left-1 bg-white/90 text-red-600 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white ${
-                          item.caption ? "bottom-6" : "bottom-1"
-                        }`}
-                        aria-label="Open on YouTube"
-                        title="Open on YouTube"
+                <section key={group.key}>
+                  <div className="mb-2 flex items-center gap-3">
+                    <h2 className="text-sm font-semibold text-gray-800">{group.label}</h2>
+                    <span className="text-xs text-gray-500">{monthCounts.get(group.key)} items</span>
+                    <span className="flex-1 h-px bg-gray-200" />
+                    {selectMode && (
+                      <button
+                        onClick={() => setGroupSelected(monthItems, !monthAllSelected)}
+                        className="text-xs font-medium text-emerald-700 hover:underline"
                       >
-                        <ExternalLink size={12} />
-                      </a>
-                    ) : (
-                      <a
-                        href={getDownloadUrl(item.url)}
-                        rel="noopener"
-                        className={`absolute left-1 bg-white/90 text-emerald-700 p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white ${
-                          item.caption ? "bottom-6" : "bottom-1"
-                        }`}
-                        aria-label={`Download ${item.type}`}
-                        title={`Download ${item.type}`}
-                      >
-                        <Download size={12} />
-                      </a>
+                        {monthAllSelected ? "Deselect month" : "Select month"}
+                      </button>
                     )}
-                  </>
-                )}
-                {(() => {
-                  const titles = getGalleryItemProjectSlugs(item).map((slug) => getGalleryProjectTitle(slug) ?? slug);
-                  if (titles.length === 0) return null;
-                  return (
-                    <span
-                      className="absolute top-1 left-7 right-7 bg-emerald-600/85 text-white text-[9px] xs:text-[10px] px-1.5 py-0.5 rounded truncate"
-                      title={titles.join(", ")}
-                    >
-                      {titles.length > 1 ? `${titles[0]} +${titles.length - 1}` : titles[0]}
-                    </span>
-                  );
-                })()}
-                {item.hideFromMainGallery && (
-                  <span
-                    className={`absolute right-1 bg-gray-900/75 text-white p-1 rounded-full ${item.caption ? "bottom-6" : "bottom-1"}`}
-                    title="Hidden from the main gallery slider"
-                  >
-                    <EyeOff size={10} />
-                  </span>
-                )}
-                {item.caption && (
-                  <span className="absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] xs:text-[10px] px-1.5 py-0.5 truncate">
-                    {item.caption}
-                  </span>
-                )}
-              </div>
+                  </div>
+                  <div className={`grid ${GRID_CLASSES[thumbSize]}`}>
+                    {group.items.map((item) => {
+                      const isSelected = selectedIds.has(item.id);
+                      const titles = getGalleryItemProjectSlugs(item).map((slug) => getGalleryProjectTitle(slug) ?? slug);
+                      const duration = item.type === "video" ? formatDuration(item.duration) : null;
+                      return (
+                        <div
+                          key={item.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${selectMode ? "Select" : "Preview"} ${GALLERY_TYPE_LABELS[item.type].toLowerCase()}${
+                            item.caption ? `: ${item.caption}` : ""
+                          }`}
+                          onClick={(e) => handleCardActivate(item, e)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleCardActivate(item, e);
+                            }
+                          }}
+                          className={`relative aspect-square rounded-md overflow-hidden bg-gray-100 border group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                            isSelected ? "border-red-500 ring-2 ring-red-500" : "border-gray-200 hover:border-emerald-400"
+                          }`}
+                        >
+                          <GalleryThumb item={item} size={thumbPixels} />
+                          {(item.type === "youtube" || item.type === "video") && (
+                            <span className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                              <span
+                                className={`flex items-center justify-center w-7 h-5 rounded-md text-white shadow ${
+                                  item.type === "youtube" ? "bg-red-600" : "bg-black/70"
+                                }`}
+                              >
+                                <Play size={11} className="ml-0.5 fill-current" />
+                              </span>
+                            </span>
+                          )}
+                          {selectMode ? (
+                            <>
+                              {isSelected && <div className="absolute inset-0 bg-red-500/20 pointer-events-none" />}
+                              <span
+                                aria-hidden="true"
+                                className={`absolute top-1 right-1 w-5 h-5 rounded border-2 flex items-center justify-center ${
+                                  isSelected ? "bg-red-600 border-red-600 text-white" : "bg-white/90 border-gray-400"
+                                }`}
+                              >
+                                {isSelected && <Check size={12} strokeWidth={3} />}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteTargets([item]);
+                                }}
+                                className="absolute top-1 right-1 bg-white/90 text-red-600 p-1 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity hover:bg-white"
+                                aria-label="Delete item"
+                                title="Delete item"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openAssign(item);
+                                }}
+                                className="absolute top-1 left-1 bg-white/90 text-emerald-600 p-1 rounded-full opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity hover:bg-white"
+                                aria-label="Change where to show"
+                                title="Change where to show"
+                              >
+                                <Tag size={12} />
+                              </button>
+                            </>
+                          )}
+                          {titles.length > 0 && (
+                            <span
+                              className="pointer-events-none absolute top-1 left-7 right-7 bg-emerald-600/85 text-white text-[9px] xs:text-[10px] px-1.5 py-0.5 rounded truncate"
+                              title={titles.join(", ")}
+                            >
+                              {titles.length > 1 ? `${titles[0]} +${titles.length - 1}` : titles[0]}
+                            </span>
+                          )}
+                          {duration && (
+                            <span
+                              className={`pointer-events-none absolute left-1 bg-black/70 text-white text-[9px] xs:text-[10px] px-1 rounded ${
+                                item.caption ? "bottom-6" : "bottom-1"
+                              }`}
+                            >
+                              {duration}
+                            </span>
+                          )}
+                          {item.hideFromMainGallery && (
+                            <span
+                              className={`absolute right-1 bg-gray-900/75 text-white p-1 rounded-full ${item.caption ? "bottom-6" : "bottom-1"}`}
+                              title="Hidden from the main gallery slider"
+                            >
+                              <EyeOff size={10} />
+                            </span>
+                          )}
+                          {item.caption && (
+                            <span className="pointer-events-none absolute bottom-0 inset-x-0 bg-black/50 text-white text-[9px] xs:text-[10px] px-1.5 py-0.5 truncate">
+                              {item.caption}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
               );
             })}
+
+            {visibleItems.length > renderedItems.length && (
+              <div className="text-center">
+                <button
+                  onClick={() => setRenderLimit((n) => n + RENDER_BATCH)}
+                  className="px-5 py-2.5 rounded-full border border-emerald-300 bg-white text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+                >
+                  Show more ({visibleItems.length - renderedItems.length} left)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {/* Rendered before the dialogs below so they stack on top of it. */}
+      {previewIndex !== -1 && (
+        <GalleryPreviewModal
+          items={visibleItems}
+          index={previewIndex}
+          onIndexChange={(index) => setPreviewId(visibleItems[index]?.id ?? null)}
+          onClose={() => setPreviewId(null)}
+          onDelete={(item) => setDeleteTargets([item])}
+          onEditPlacement={openAssign}
+          paused={deleteTargets.length > 0 || assignTarget !== null}
+        />
+      )}
 
       <AddGalleryItemModal
         show={showAddModal}
