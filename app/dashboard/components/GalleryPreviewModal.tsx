@@ -125,7 +125,7 @@ const GalleryPreviewModal = ({
                 if (e.currentTarget.src !== item.url) e.currentTarget.src = item.url;
               }}
               alt={item.caption ?? ""}
-              className="max-w-full max-h-full object-contain"
+              className="w-full h-full object-contain"
             />
           )}
 
