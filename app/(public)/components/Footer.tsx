@@ -31,38 +31,38 @@ export const Footer = () => {
           </div>
 
           <div className="flex flex-col gap-4 sm:items-end">
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs xs:text-sm">
-            <Link href="/" className="text-emerald-200 hover:text-amber-300 transition-colors">
-              {dictionary.nav.home}
-            </Link>
-            <Link href="/about" className="text-emerald-200 hover:text-amber-300 transition-colors">
-              {dictionary.nav.about}
-            </Link>
-            <Link href="/projects" className="text-emerald-200 hover:text-amber-300 transition-colors">
-              {dictionary.nav.projects}
-            </Link>
-            <Link href="/activities" className="text-emerald-200 hover:text-amber-300 transition-colors">
-              {dictionary.nav.activities}
-            </Link>
-            <Link href="/contact" className="text-emerald-200 hover:text-amber-300 transition-colors">
-              {dictionary.nav.contact}
-            </Link>
-          </nav>
-          <div className="flex flex-wrap gap-2">
-            {SOCIAL_LINKS.map(({ name, href, Icon, hoverClass }) => (
-              <a
-                key={name}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={name}
-                className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1.5 text-xs font-medium text-emerald-100 hover:text-white transition-colors ${hoverClass}`}
-              >
-                <Icon size={15} />
-                {name}
-              </a>
-            ))}
-          </div>
+            <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs xs:text-sm">
+              <Link href="/" className="text-emerald-200 hover:text-amber-300 transition-colors">
+                {dictionary.nav.home}
+              </Link>
+              <Link href="/about" className="text-emerald-200 hover:text-amber-300 transition-colors">
+                {dictionary.nav.about}
+              </Link>
+              <Link href="/projects" className="text-emerald-200 hover:text-amber-300 transition-colors">
+                {dictionary.nav.projects}
+              </Link>
+              <Link href="/activities" className="text-emerald-200 hover:text-amber-300 transition-colors">
+                {dictionary.nav.activities}
+              </Link>
+              <Link href="/contact" className="text-emerald-200 hover:text-amber-300 transition-colors">
+                {dictionary.nav.contact}
+              </Link>
+            </nav>
+            <div className="flex flex-wrap gap-2">
+              {SOCIAL_LINKS.map(({ name, href, Icon, hoverClass }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1.5 text-xs font-medium text-emerald-100 hover:text-white transition-colors ${hoverClass}`}
+                >
+                  <Icon size={15} />
+                  {name}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
 
