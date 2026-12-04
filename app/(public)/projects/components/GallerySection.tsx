@@ -24,7 +24,7 @@ export const GallerySection = ({ initialItems, initialCursor }: GallerySectionPr
 
   return (
     <FadeIn delayMs={50}>
-      <div className="mt-10 xs:mt-12">
+      <div id="gallery" className="mt-10 xs:mt-12 scroll-mt-24">
         <div className="text-center mb-8 xs:mb-10">
           <span className="block w-12 h-1 bg-amber-400 rounded-full mb-4 mx-auto" />
           <h2 className="text-xl xs:text-2xl font-bold text-emerald-950">{gallery.title}</h2>

@@ -8,6 +8,8 @@ import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { projectMedia, siteConfig } from "@/lib/siteConfig";
 import type { BlogPost } from "@/lib/blogger";
+import type { GalleryItem } from "@/types";
+import { UploadedMediaTab } from "../projects/components/UploadedMediaTab";
 import { SectionDivider } from "./SectionDivider";
 import { FadeIn } from "./FadeIn";
 import { HeroProjectNames } from "./HeroProjectNames";
@@ -23,6 +25,7 @@ const SECTION_TITLE_CLASS = "text-xl xs:text-2xl font-bold text-emerald-950";
 
 interface HomeContentProps {
   latestPosts: BlogPost[];
+  galleryItems: GalleryItem[];
 }
 
 const SectionLink = ({ href, children }: { href: string; children: ReactNode }) => (
@@ -35,7 +38,7 @@ const SectionLink = ({ href, children }: { href: string; children: ReactNode }) 
   </Link>
 );
 
-export const HomeContent = ({ latestPosts }: HomeContentProps) => {
+export const HomeContent = ({ latestPosts, galleryItems }: HomeContentProps) => {
   const { language } = useLanguage();
   const dictionary = getDictionary(language);
   const { home, about } = dictionary;
@@ -158,7 +161,29 @@ export const HomeContent = ({ latestPosts }: HomeContentProps) => {
         </div>
       </section>
 
-      <section className="bg-stone-50">
+      {galleryItems.length > 0 && (
+        <section className="bg-stone-50">
+          <div className={`${CONTAINER_CLASS} py-12 xs:py-16`}>
+            <FadeIn>
+              <h2 className={SECTION_TITLE_CLASS}>{home.galleryTitle}</h2>
+              <p className="mt-2 text-sm xs:text-base text-gray-600">{home.galleryIntro}</p>
+            </FadeIn>
+            {/* The main gallery slider: the same items as /projects' gallery (everything not
+                flagged hideFromMainGallery). No cursor, so no "Load More" here; the link below
+                leads to the full gallery instead. */}
+            <FadeIn delayMs={100}>
+              <div className="mt-8">
+                <UploadedMediaTab initialItems={galleryItems} initialCursor={null} />
+              </div>
+            </FadeIn>
+            <div className="text-center">
+              <SectionLink href="/projects#gallery">{home.galleryViewAll}</SectionLink>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className={galleryItems.length > 0 ? "bg-white" : "bg-stone-50"}>
         <div className={`${CONTAINER_CLASS} py-12 xs:py-16`}>
           {latestPosts.length > 0 && (
             <div className="mb-12 xs:mb-16">

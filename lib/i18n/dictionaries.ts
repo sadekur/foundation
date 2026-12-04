@@ -28,6 +28,9 @@ export interface HomeDictionary {
   activitiesTitle: string;
   activitiesIntro: string;
   activitiesViewAll: string;
+  galleryTitle: string;
+  galleryIntro: string;
+  galleryViewAll: string;
   supportWays: string[];
   donateLabel: string;
 }
@@ -347,6 +350,9 @@ export const dictionaries: Record<Language, Dictionary> = {
       activitiesTitle: "সাম্প্রতিক কার্যক্রম",
       activitiesIntro: "আমাদের কার্যক্রম ও আয়োজনের সর্বশেষ প্রতিবেদন।",
       activitiesViewAll: "সকল কার্যক্রম দেখুন",
+      galleryTitle: "ফটো গ্যালারি",
+      galleryIntro: "আমাদের বিভিন্ন কার্যক্রমের ছবি ও ভিডিও।",
+      galleryViewAll: "পুরো গ্যালারি দেখুন",
       supportWays: ["দোয়া", "পরামর্শ", "স্বেচ্ছাসেবা", "আর্থিক সহযোগিতা"],
       donateLabel: "বিকাশ / নগদ",
     },
@@ -1168,6 +1174,9 @@ export const dictionaries: Record<Language, Dictionary> = {
       activitiesTitle: "Recent Activities",
       activitiesIntro: "The latest reports from our work and events.",
       activitiesViewAll: "View all activities",
+      galleryTitle: "Photo Gallery",
+      galleryIntro: "Photos and videos from our work.",
+      galleryViewAll: "View full gallery",
       supportWays: ["Dua", "Advice", "Volunteering", "Financial support"],
       donateLabel: "bKash / Nagad",
     },

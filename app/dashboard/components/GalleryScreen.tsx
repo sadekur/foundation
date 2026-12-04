@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckSquare, Download, ExternalLink, EyeOff, ImagePlus, Play, Tag, Trash2 } from "lucide-react";
 import type { User } from "firebase/auth";
 import {
@@ -23,6 +23,10 @@ import DeleteConfirmationModal from "./DeleteConfirmationModal";
 import GalleryProjectChecklist from "./GalleryProjectChecklist";
 import PageHeader from "./PageHeader";
 import { GALLERY_PROJECT_OPTIONS, getGalleryProjectTitle } from "./galleryProjectOptions";
+
+// Waits this long after the last gallery change before asking the server to refresh the public
+// pages, so a queue of uploads (or a bulk delete) triggers one refresh, not one per item.
+const REVALIDATE_DELAY_MS = 1500;
 
 // "all" shows everything, "" shows untagged (general) items, anything else is a project slug.
 const ALL_PROJECTS = "all";
@@ -66,6 +70,25 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
   const [assignSlugs, setAssignSlugs] = useState<string[]>([]);
   const [assignInMain, setAssignInMain] = useState(true);
   const [isAssigning, setIsAssigning] = useState(false);
+  const revalidateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // The public gallery pages are ISR-cached for up to 5 minutes; this makes a change show up on
+  // the next visit instead. Best effort: if it fails, the pages still refresh on their own.
+  const refreshPublicPages = useCallback(() => {
+    if (revalidateTimer.current) clearTimeout(revalidateTimer.current);
+    revalidateTimer.current = setTimeout(async () => {
+      revalidateTimer.current = null;
+      try {
+        const idToken = await user.getIdToken();
+        await fetch("/api/gallery/revalidate", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+      } catch (error) {
+        console.error("Failed to refresh public gallery pages:", error);
+      }
+    }, REVALIDATE_DELAY_MS);
+  }, [user]);
 
   const visibleItems =
     projectFilter === ALL_PROJECTS
@@ -101,6 +124,7 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
   // would hide the progress of every file after it.
   const handleUploaded = async (item: Omit<GalleryItem, "id">) => {
     await addDoc(collection(db, "gallery"), item);
+    refreshPublicPages();
   };
 
   const openAssign = (item: GalleryItem) => {
@@ -121,6 +145,7 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
         projectSlug: deleteField(),
         hideFromMainGallery: assignInMain ? deleteField() : true,
       });
+      refreshPublicPages();
       setAssignTarget(null);
     } catch (error) {
       alert("Failed to update project: " + (error as Error).message);
@@ -193,6 +218,7 @@ const GalleryScreen = ({ user }: GalleryScreenProps) => {
       console.error("Failed to get ID token:", error);
       failed.push(...deleteTargets);
     } finally {
+      if (failed.length < deleteTargets.length) refreshPublicPages();
       setIsDeleting(false);
       setDeleteTargets([]);
       setSelectedIds((prev) => {
