@@ -2,9 +2,15 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { Facebook, Youtube } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { siteConfig } from "@/lib/siteConfig";
+
+const SOCIAL_LINKS = [
+  { name: "Facebook", href: siteConfig.facebook.href, Icon: Facebook, hoverClass: "hover:bg-blue-600 hover:border-blue-600" },
+  { name: "YouTube", href: siteConfig.youtube.href, Icon: Youtube, hoverClass: "hover:bg-red-600 hover:border-red-600" },
+];
 
 export const Footer = () => {
   const { language } = useLanguage();
@@ -24,6 +30,7 @@ export const Footer = () => {
             </div>
           </div>
 
+          <div className="flex flex-col gap-4 sm:items-end">
           <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs xs:text-sm">
             <Link href="/" className="text-emerald-200 hover:text-amber-300 transition-colors">
               {dictionary.nav.home}
@@ -41,6 +48,22 @@ export const Footer = () => {
               {dictionary.nav.contact}
             </Link>
           </nav>
+          <div className="flex flex-wrap gap-2">
+            {SOCIAL_LINKS.map(({ name, href, Icon, hoverClass }) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={name}
+                className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1.5 text-xs font-medium text-emerald-100 hover:text-white transition-colors ${hoverClass}`}
+              >
+                <Icon size={15} />
+                {name}
+              </a>
+            ))}
+          </div>
+          </div>
         </div>
 
         <div className="mt-6 pt-6 border-t border-emerald-800 flex flex-col xs:flex-row xs:items-center xs:justify-between gap-2 text-xs text-emerald-300">
