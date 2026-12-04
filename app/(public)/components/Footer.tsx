@@ -55,7 +55,6 @@ export const Footer = () => {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={name}
                   className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1.5 text-xs font-medium text-emerald-100 hover:text-white transition-colors ${hoverClass}`}
                 >
                   <Icon size={15} />
