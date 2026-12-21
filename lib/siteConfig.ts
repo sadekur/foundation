@@ -56,7 +56,7 @@ export const projectMedia: ProjectMedia[] = [
   { image: "/projects/yatim-talibe-ilm-o-daridro.png", video: null }, // Orphans, Students of Knowledge & the Poor
   { image: "/projects/tube-well-o-jonokollan.png", video: null }, // Tube Wells & Public Welfare
   { image: "/projects/brikkhoropon.png", video: null }, // Tree Plantation & Eco-Friendly Activities
-  { image: "/projects/free-chikitsha-o-manobik-sahajjo.jpg", video: null }, // Free Medical Care & Humanitarian Aid
+  { image: "/projects/free-chikitsha-o-manobik-sahajjo-camp-2026.jpg", video: null }, // Free Medical Care & Humanitarian Aid
   { image: "/projects/masjid-madrasa-nirman.png", video: null }, // Mosque & Madrasa Construction Support
   { image: "/projects/punorbashon-o-kormosangsthan.png", video: null }, // Rehabilitation & Employment Support
 ];
@@ -91,7 +91,8 @@ export const projectBanners: (ProjectBanner | null)[] = [
   { src: "/projects/banners/yatim-talibe-ilm-o-daridro.jpg", position: "center 60%" }, // Orphans, Students of Knowledge & the Poor
   "/projects/banners/tube-well-o-jonokollan.png", // Tube Wells & Public Welfare
   "/projects/banners/brikkhoropon.jpg", // Tree Plantation & Eco-Friendly Activities
-  null, // Free Medical Care & Humanitarian Aid
+  // Three-photo strip from the Dec 2026 medical camp; women's faces are blurred in the source photos.
+  "/projects/banners/free-chikitsha-o-manobik-sahajjo.jpg", // Free Medical Care & Humanitarian Aid
   // Mukundapur Uttarpara Jame Masjid — a small (616px-wide) photo, so it looks soft at full hero width;
   // swap in a higher-resolution shot when one is available.
   "/projects/banners/masjid-madrasa-nirman.png", // Mosque & Madrasa Construction Support
