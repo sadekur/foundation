@@ -836,25 +836,26 @@ export const dictionaries: Record<Language, Dictionary> = {
         {
           slug: "free-chikitsha-o-manobik-sahajjo",
           title: "ফ্রি চিকিৎসা ও মানবিক সহায়তা",
-          blurb: "১৭ ডিসেম্বর ২০২৬, আনন্দবাজারে দিনব্যাপী বিনামূল্যে মেডিকেল ক্যাম্পের মাধ্যমে যাত্রা শুরু—অসচ্ছল মানুষের জন্য ফ্রি চিকিৎসা, ওষুধ ও বিপদে মানবিক সহায়তা।",
+          blurb: "অসহায় ও অসচ্ছল মানুষের জন্য বিনামূল্যে চিকিৎসকের পরামর্শ, স্বাস্থ্য পরীক্ষা ও ওষুধ—এবং দুর্যোগ, দুর্ঘটনা ও বিপদে মানবিক সহায়তা।",
           description:
-            "মানুষের কল্যাণে পাশে দাঁড়ানোই মানবিক দায়িত্ব। মানুষ অসুস্থ হলে তার সবচেয়ে বেশি প্রয়োজন হয় যথাযথ চিকিৎসা ও সহমর্মিতা; কিন্তু আর্থিক অসচ্ছলতার কারণে অনেকেই সময়মতো প্রয়োজনীয় চিকিৎসা নিতে পারেন না। সমাজের অসহায়, দরিদ্র ও চিকিৎসাসেবা থেকে বঞ্চিত মানুষের কাছে প্রাথমিক স্বাস্থ্যসেবা পৌঁছে দেওয়ার লক্ষ্যেই আস্-সালসাবিল ফাউন্ডেশনের এ প্রকল্প।\n\nআলহামদুলিল্লাহ! **১৭ ডিসেম্বর ২০২৬, বৃহস্পতিবার, আনন্দবাজারে দিনব্যাপী বিনামূল্যে চিকিৎসাসেবা ও মেডিকেল ক্যাম্প–২০২৬** আয়োজনের মাধ্যমে এ প্রকল্পের কার্যক্রম আনুষ্ঠানিকভাবে শুরু হয়েছে। ক্যাম্পে আগত নারী, পুরুষ ও বয়স্ক ব্যক্তিসহ এলাকার বিভিন্ন বয়স ও শ্রেণি-পেশার মানুষ প্রয়োজন অনুযায়ী **চিকিৎসকের পরামর্শ, স্বাস্থ্য পরীক্ষা এবং বিনামূল্যে প্রয়োজনীয় ওষুধ** পেয়েছেন।\n\nদিনব্যাপী আন্তরিকতার সঙ্গে চিকিৎসাসেবা প্রদান করেন **ডা. রাকিবুল হাসান** (এমবিবিএস, মেডিসিন, বিসিএস স্বাস্থ্য, এফসিপিএস)। আয়োজনের সার্বিক সহযোগিতায় ছিল **সোনাতলা মা ও শিশু জেনারেল হাসপাতাল**। অনুষ্ঠানে সভাপতিত্ব করেন বিশিষ্ট শিল্পপতি, সমাজসেবক ও ফাউন্ডেশনের সম্মানিত উপদেষ্টা জনাব আসাদুজ্জামান মজনু, এবং ক্যাম্পের শুভ উদ্বোধন করেন ১৪ নং কোচাশহর ইউনিয়ন পরিষদের সম্মানিত চেয়ারম্যান ও ফাউন্ডেশনের প্রধান পৃষ্ঠপোষক জনাব জহুরুল হক জাহিদ। উপস্থিত ছিলেন ফাউন্ডেশনের শরিয়াহ প্রধান উস্তাদ আব্দুল মমিন; পাশাপাশি ফাউন্ডেশনের দায়িত্বশীল ব্যক্তিবর্গ, স্বেচ্ছাসেবক ও স্থানীয় গণ্যমান্য ব্যক্তিবর্গ কার্যক্রম পরিচালনায় গুরুত্বপূর্ণ ভূমিকা পালন করেন।\n\nএটি আমাদের জন্য একটি নতুন অধ্যায়ের সূচনা মাত্র। সামর্থ্য ও সহযোগিতা বৃদ্ধি সাপেক্ষে এ কার্যক্রমকে আরও সম্প্রসারণ করে **নিয়মিত বিনামূল্যে চিকিৎসাসেবা** নিশ্চিত করার উদ্যোগ নেওয়া হবে। পাশাপাশি প্রাকৃতিক দুর্যোগ, দুর্ঘটনা কিংবা যেকোনো জরুরি পরিস্থিতিতে ক্ষতিগ্রস্ত ও বিপদগ্রস্ত মানুষের পাশে দাঁড়িয়ে প্রয়োজনীয় মানবিক সহায়তা প্রদান করা হবে।",
+            "মানুষের কল্যাণে পাশে দাঁড়ানোই মানবিক দায়িত্ব। মানুষ অসুস্থ হলে তার সবচেয়ে বেশি প্রয়োজন হয় যথাযথ চিকিৎসা ও সহমর্মিতা; কিন্তু আর্থিক অসচ্ছলতার কারণে অনেকেই সময়মতো প্রয়োজনীয় চিকিৎসা নিতে পারেন না। সমাজের অসহায়, দরিদ্র ও চিকিৎসাসেবা থেকে বঞ্চিত মানুষের কাছে প্রাথমিক স্বাস্থ্যসেবা পৌঁছে দেওয়ার লক্ষ্যেই আস্-সালসাবিল ফাউন্ডেশনের এ প্রকল্প।\n\nএ প্রকল্পের আওতায় **বিনামূল্যে মেডিকেল ক্যাম্প** আয়োজন করা হয়, যেখানে নারী, পুরুষ ও বয়স্ক ব্যক্তিসহ বিভিন্ন বয়স ও শ্রেণি-পেশার মানুষ প্রয়োজন অনুযায়ী **চিকিৎসকের পরামর্শ, স্বাস্থ্য পরীক্ষা এবং বিনামূল্যে প্রয়োজনীয় ওষুধ** পান। অভিজ্ঞ চিকিৎসক, সহযোগী হাসপাতাল, ফাউন্ডেশনের দায়িত্বশীল ব্যক্তিবর্গ ও স্বেচ্ছাসেবকদের আন্তরিক সহযোগিতায় এ কার্যক্রম পরিচালিত হয়।\n\nআলহামদুলিল্লাহ, বিনামূল্যে মেডিকেল ক্যাম্প আয়োজনের মাধ্যমে এ প্রকল্পের কার্যক্রম শুরু হয়েছে। সামর্থ্য ও সহযোগিতা বৃদ্ধি সাপেক্ষে এ কার্যক্রমকে আরও সম্প্রসারণ করে **নিয়মিত বিনামূল্যে চিকিৎসাসেবা** নিশ্চিত করার উদ্যোগ নেওয়া হবে। পাশাপাশি প্রাকৃতিক দুর্যোগ, দুর্ঘটনা কিংবা যেকোনো জরুরি পরিস্থিতিতে ক্ষতিগ্রস্ত ও বিপদগ্রস্ত মানুষের পাশে দাঁড়িয়ে প্রয়োজনীয় **মানবিক সহায়তা** প্রদান করা হয়।",
           highlights: {
-            title: "মেডিকেল ক্যাম্প–২০২৬ এক নজরে",
+            title: "এ প্রকল্পে যা করা হয়",
             items: [
-              "১৭ ডিসেম্বর ২০২৬, বৃহস্পতিবার — আনন্দবাজারে দিনব্যাপী বিনামূল্যে চিকিৎসাসেবা ও মেডিকেল ক্যাম্প।",
-              "চিকিৎসাসেবা প্রদান করেন ডা. রাকিবুল হাসান (এমবিবিএস, মেডিসিন, বিসিএস স্বাস্থ্য, এফসিপিএস)।",
-              "সার্বিক সহযোগিতায় সোনাতলা মা ও শিশু জেনারেল হাসপাতাল।",
-              "সভাপতিত্ব করেন জনাব আসাদুজ্জামান মজনু; উদ্বোধন করেন কোচাশহর ইউনিয়ন পরিষদের চেয়ারম্যান জনাব জহুরুল হক জাহিদ।",
-              "নারী, পুরুষ ও বয়স্কসহ বিভিন্ন বয়স ও শ্রেণি-পেশার মানুষ বিনামূল্যে চিকিৎসা ও ওষুধ পেয়েছেন।",
+              "অসহায় ও সুবিধাবঞ্চিত মানুষের জন্য বিনামূল্যে মেডিকেল ক্যাম্প আয়োজন।",
+              "অভিজ্ঞ চিকিৎসকের মাধ্যমে বিনামূল্যে পরামর্শ ও প্রয়োজন অনুযায়ী স্বাস্থ্য পরীক্ষা।",
+              "চিকিৎসকের পরামর্শ অনুযায়ী প্রয়োজনীয় ওষুধ বিনামূল্যে বিতরণ।",
+              "নারী, পুরুষ ও বয়স্কসহ বিভিন্ন বয়স ও শ্রেণি-পেশার মানুষের জন্য সেবা।",
+              "দুর্যোগ, দুর্ঘটনা ও জরুরি পরিস্থিতিতে বিপদগ্রস্ত মানুষের পাশে মানবিক সহায়তা।",
             ],
           },
           programs: {
-            title: "ক্যাম্পে যে সেবাগুলো দেওয়া হয়েছে",
+            title: "আমাদের সেবাসমূহ",
             items: [
-              { icon: "medical", title: "চিকিৎসকের পরামর্শ", body: "আগত রোগীরা তাঁদের শারীরিক সমস্যা নিয়ে অভিজ্ঞ চিকিৎসকের পরামর্শ গ্রহণ করেছেন।" },
-              { icon: "checkup", title: "স্বাস্থ্য পরীক্ষা", body: "প্রয়োজন অনুযায়ী সেবাগ্রহীতাদের স্বাস্থ্য পরীক্ষা করা হয়েছে।" },
-              { icon: "medicine", title: "বিনামূল্যে ওষুধ বিতরণ", body: "পুরো আয়োজনজুড়ে প্রয়োজনীয় ওষুধ বিনামূল্যে বিতরণ করা হয়েছে।" },
+              { icon: "medical", title: "চিকিৎসকের পরামর্শ", body: "সেবাগ্রহীতারা তাঁদের শারীরিক সমস্যা নিয়ে অভিজ্ঞ চিকিৎসকের পরামর্শ নিতে পারেন।" },
+              { icon: "checkup", title: "স্বাস্থ্য পরীক্ষা", body: "প্রয়োজন অনুযায়ী সেবাগ্রহীতাদের স্বাস্থ্য পরীক্ষা করা হয়।" },
+              { icon: "medicine", title: "বিনামূল্যে ওষুধ বিতরণ", body: "চিকিৎসকের পরামর্শ অনুযায়ী প্রয়োজনীয় ওষুধ বিনামূল্যে দেওয়া হয়।" },
+              { icon: "relief", title: "জরুরি মানবিক সহায়তা", body: "দুর্যোগ, দুর্ঘটনা ও জরুরি পরিস্থিতিতে বিপদগ্রস্ত মানুষকে প্রয়োজনীয় সহায়তা ও ত্রাণ দেওয়া হয়।" },
             ],
           },
           support: {
@@ -871,23 +872,23 @@ export const dictionaries: Record<Language, Dictionary> = {
           ],
           targetAudience: "আর্থিকভাবে অসচ্ছল, দরিদ্র ও সুবিধাবঞ্চিত মানুষ এবং দুর্যোগ বা দুর্ঘটনায় বিপদগ্রস্তরা",
           budgetItems: ["মেডিকেল ক্যাম্প আয়োজন", "চিকিৎসা ও ওষুধ খরচ", "জরুরি মানবিক সহায়তা ও ত্রাণ সামগ্রী"],
-          area: "আনন্দবাজার (প্রথম মেডিকেল ক্যাম্প); পরবর্তীতে প্রয়োজন অনুযায়ী বিভিন্ন এলাকা",
-          duration: "১৭ ডিসেম্বর ২০২৬ থেকে শুরু, পর্যায়ক্রমে নিয়মিত কার্যক্রম",
+          area: "আনন্দবাজার ও আশপাশের এলাকা; প্রয়োজন অনুযায়ী বিভিন্ন এলাকা",
+          duration: "চলমান; সামর্থ্য সাপেক্ষে পর্যায়ক্রমে নিয়মিত কার্যক্রম",
           faq: [
             {
-              question: "এ প্রকল্পের কার্যক্রম কবে শুরু হয়েছে?",
+              question: "এ প্রকল্পের আওতায় কী কী সেবা দেওয়া হয়?",
               answer:
-                "আলহামদুলিল্লাহ, ১৭ ডিসেম্বর ২০২৬, বৃহস্পতিবার, আনন্দবাজারে দিনব্যাপী বিনামূল্যে চিকিৎসাসেবা ও মেডিকেল ক্যাম্প–২০২৬ আয়োজনের মাধ্যমে কার্যক্রম আনুষ্ঠানিকভাবে শুরু হয়েছে।",
+                "বিনামূল্যে মেডিকেল ক্যাম্পে চিকিৎসকের পরামর্শ, প্রয়োজন অনুযায়ী স্বাস্থ্য পরীক্ষা এবং বিনামূল্যে প্রয়োজনীয় ওষুধ দেওয়া হয়। পাশাপাশি দুর্যোগ, দুর্ঘটনা ও জরুরি পরিস্থিতিতে বিপদগ্রস্ত মানুষকে মানবিক সহায়তা দেওয়া হয়।",
             },
             {
-              question: "ক্যাম্পে কী কী সেবা দেওয়া হয়েছে?",
+              question: "কারা এ সেবা পেতে পারেন?",
               answer:
-                "আগত নারী, পুরুষ ও বয়স্ক ব্যক্তিসহ বিভিন্ন বয়সের মানুষকে প্রয়োজন অনুযায়ী চিকিৎসকের পরামর্শ, স্বাস্থ্য পরীক্ষা এবং বিনামূল্যে প্রয়োজনীয় ওষুধ দেওয়া হয়েছে। চিকিৎসাসেবা প্রদান করেন ডা. রাকিবুল হাসান (এমবিবিএস, মেডিসিন, বিসিএস স্বাস্থ্য, এফসিপিএস), সার্বিক সহযোগিতায় ছিল সোনাতলা মা ও শিশু জেনারেল হাসপাতাল।",
+                "আর্থিকভাবে অসচ্ছল, দরিদ্র ও সুবিধাবঞ্চিত মানুষ—নারী, পুরুষ ও বয়স্কসহ বিভিন্ন বয়স ও শ্রেণি-পেশার মানুষ। দুর্যোগ বা দুর্ঘটনায় বিপদগ্রস্তরাও মানবিক সহায়তার আওতায় আসেন।",
             },
             {
-              question: "ভবিষ্যতে কি আরও মেডিকেল ক্যাম্প হবে?",
+              question: "মেডিকেল ক্যাম্প কি নিয়মিত হয়?",
               answer:
-                "ইনশাআল্লাহ, সামর্থ্য ও সহযোগিতা বৃদ্ধি সাপেক্ষে এ কার্যক্রমকে সম্প্রসারণ করে নিয়মিত বিনামূল্যে চিকিৎসাসেবা নিশ্চিত করার পরিকল্পনা রয়েছে। নতুন আয়োজনের খবর আমাদের ফেসবুক পেজ ও ওয়েবসাইটে জানানো হবে।",
+                "ইনশাআল্লাহ, সামর্থ্য ও সহযোগিতা বৃদ্ধি সাপেক্ষে এ কার্যক্রমকে সম্প্রসারণ করে নিয়মিত বিনামূল্যে চিকিৎসাসেবা নিশ্চিত করার পরিকল্পনা রয়েছে। নতুন আয়োজনের খবর আমাদের ফেসবুক পেজ ও ওয়েবসাইটে জানানো হয়।",
             },
             {
               question: "আমি একজন চিকিৎসক—কীভাবে যুক্ত হতে পারি?",
@@ -901,14 +902,14 @@ export const dictionaries: Record<Language, Dictionary> = {
             ...PROJECT_FAQ_BN,
           ],
           impactIntro: {
-            title: "একটি নতুন অধ্যায়ের সূচনা",
+            title: "প্রয়োজনগ্রস্ত মানুষের পাশে",
             body:
-              "আলহামদুলিল্লাহ! **১৭ ডিসেম্বর ২০২৬, আনন্দবাজারে প্রথমবারের মতো দিনব্যাপী বিনামূল্যে মেডিকেল ক্যাম্প** আয়োজনের মাধ্যমে এ প্রকল্পের যাত্রা শুরু হয়েছে। এলাকার অসহায়, সুবিধাবঞ্চিত ও সাধারণ মানুষ বিনামূল্যে **চিকিৎসকের পরামর্শ, স্বাস্থ্য পরীক্ষা ও প্রয়োজনীয় ওষুধ** পেয়েছেন।\n\nডা. রাকিবুল হাসানের আন্তরিক চিকিৎসাসেবা এবং **সোনাতলা মা ও শিশু জেনারেল হাসপাতালের** সার্বিক সহযোগিতায় আয়োজনটি সফল হয়েছে। সামর্থ্য সাপেক্ষে **নিয়মিত চিকিৎসাসেবা** এবং দুর্যোগ, দুর্ঘটনা ও জরুরি পরিস্থিতিতে **মানবিক সহায়তা** প্রদানের পরিকল্পনা রয়েছে।\n\n**আমাদের লক্ষ্য—প্রয়োজনগ্রস্ত মানুষ যেন চিকিৎসকের পরামর্শ নেওয়ার সুযোগ পান এবং বিপদের সময় কেউ যেন একা না থাকেন।**",
+              "অসুস্থ হলে যথাযথ চিকিৎসা ও সহমর্মিতাই মানুষের সবচেয়ে বড় প্রয়োজন। এ প্রকল্পের মাধ্যমে অসহায়, সুবিধাবঞ্চিত ও সাধারণ মানুষ বিনামূল্যে **চিকিৎসকের পরামর্শ, স্বাস্থ্য পরীক্ষা ও প্রয়োজনীয় ওষুধ** পান।\n\nসামর্থ্য সাপেক্ষে **নিয়মিত চিকিৎসাসেবা** এবং দুর্যোগ, দুর্ঘটনা ও জরুরি পরিস্থিতিতে **মানবিক সহায়তা** প্রদান এ প্রকল্পের অংশ।\n\n**আমাদের লক্ষ্য—প্রয়োজনগ্রস্ত মানুষ যেন চিকিৎসকের পরামর্শ নেওয়ার সুযোগ পান এবং বিপদের সময় কেউ যেন একা না থাকেন।**",
           },
           impactStats: [
-            { icon: "milestone", value: "১৭ ডিসেম্বর ২০২৬", label: "প্রথম মেডিকেল ক্যাম্প", description: "আনন্দবাজারে দিনব্যাপী আয়োজন" },
             { icon: "camp", value: "ফ্রি", label: "মেডিকেল ক্যাম্প", description: "অসহায় ও সুবিধাবঞ্চিত মানুষের জন্য" },
-            { icon: "medical", value: "পরামর্শ", label: "চিকিৎসা ও স্বাস্থ্য পরীক্ষা", description: "অভিজ্ঞ চিকিৎসকের পরামর্শ" },
+            { icon: "medical", value: "পরামর্শ", label: "চিকিৎসকের পরামর্শ", description: "অভিজ্ঞ চিকিৎসকের মাধ্যমে" },
+            { icon: "checkup", value: "পরীক্ষা", label: "স্বাস্থ্য পরীক্ষা", description: "প্রয়োজন অনুযায়ী" },
             { icon: "medicine", value: "ফ্রি ওষুধ", label: "ওষুধ বিতরণ", description: "প্রয়োজন অনুযায়ী বিনামূল্যে" },
             { icon: "relief", value: "সহায়তা", label: "জরুরি মানবিক সহায়তা", description: "দুর্যোগ, দুর্ঘটনা ও জরুরি পরিস্থিতিতে" },
             { icon: "ongoing", value: "নিয়মিত", label: "সেবার সম্প্রসারণ", description: "সামর্থ্য ও সহযোগিতা সাপেক্ষে" },
@@ -1674,25 +1675,26 @@ export const dictionaries: Record<Language, Dictionary> = {
         {
           slug: "free-chikitsha-o-manobik-sahajjo",
           title: "Free Medical Care & Humanitarian Aid",
-          blurb: "Launched on 17 December 2026 with a day-long free medical camp at Anandabazar — free treatment and medicine for those in need, and humanitarian aid in times of crisis.",
+          blurb: "Free doctor's consultations, health check-ups and medicine for the helpless and those in need — and humanitarian aid in disasters, accidents and emergencies.",
           description:
-            "Standing by people in need is a human duty. When people fall ill, what they need most is proper treatment and compassion — yet many cannot get the care they need in time because they cannot afford it. This project of As-Salsabil Foundation exists to bring primary health care to the helpless, the poor and those deprived of medical care.\n\nAlhamdulillah! The project formally began with the **day-long Free Medical Care & Medical Camp 2026, held on Thursday, 17 December 2026, at Anandabazar**. Women, men and elderly people of all ages and walks of life from the area came with their health problems and received, as needed, **a doctor's consultation, a health check-up and necessary medicines free of charge**.\n\nTreatment was given throughout the day by **Dr. Rakibul Hasan** (MBBS, Medicine, BCS Health, FCPS), with overall support from **Sonatala Ma O Shishu General Hospital**. The event was presided over by Mr. Asaduzzaman Mojnu, a distinguished industrialist, social worker and honorable adviser to the Foundation, and the camp was inaugurated by Mr. Zahurul Haque Zahid, honorable Chairman of 14 No. Kochasahar Union Parishad and Chief Patron of the Foundation. The Foundation's Shariah head, Ustad Abdul Momin, was also present, and the Foundation's officials, volunteers and local dignitaries played an important role in running the camp.\n\nThis is only the start of a new chapter. As our capacity and support grow, the work will be expanded to provide **regular free medical care**. Alongside this, necessary humanitarian assistance will be given to people affected by natural disasters, accidents or any other emergency.",
+            "Standing by people in need is a human duty. When people fall ill, what they need most is proper treatment and compassion — yet many cannot get the care they need in time because they cannot afford it. This project of As-Salsabil Foundation exists to bring primary health care to the helpless, the poor and those deprived of medical care.\n\nUnder this project we organize **free medical camps**, where women, men and elderly people of all ages and walks of life receive, as needed, **a doctor's consultation, a health check-up and necessary medicines free of charge**. The work is carried out with the dedicated help of experienced doctors, partner hospitals, the Foundation's officials and volunteers.\n\nAlhamdulillah, the project's work has begun through free medical camps. As our capacity and support grow, it will be expanded to provide **regular free medical care**. Alongside this, necessary **humanitarian assistance** is given to people affected by natural disasters, accidents or any other emergency.",
           highlights: {
-            title: "Medical Camp 2026 at a Glance",
+            title: "What This Project Does",
             items: [
-              "Thursday, 17 December 2026 — a day-long free medical care camp at Anandabazar.",
-              "Treatment given by Dr. Rakibul Hasan (MBBS, Medicine, BCS Health, FCPS).",
-              "Overall support from Sonatala Ma O Shishu General Hospital.",
-              "Presided over by Mr. Asaduzzaman Mojnu; inaugurated by Mr. Zahurul Haque Zahid, Chairman of Kochasahar Union Parishad.",
-              "Women, men and elderly people of all ages and walks of life received free treatment and medicine.",
+              "Organizes free medical camps for the helpless and underprivileged.",
+              "Free consultations with experienced doctors, and health check-ups as needed.",
+              "Free distribution of necessary medicines, as prescribed by the doctor.",
+              "Serves women, men and elderly people of all ages and walks of life.",
+              "Stands by people in crisis with humanitarian aid during disasters, accidents and emergencies.",
             ],
           },
           programs: {
-            title: "Services Provided at the Camp",
+            title: "Our Services",
             items: [
-              { icon: "medical", title: "Doctor's Consultation", body: "Patients came with their health problems and consulted an experienced doctor." },
-              { icon: "checkup", title: "Health Check-ups", body: "Health check-ups were carried out for patients as needed." },
-              { icon: "medicine", title: "Free Medicine", body: "Necessary medicines were distributed free of charge throughout the day." },
+              { icon: "medical", title: "Doctor's Consultation", body: "Patients can consult an experienced doctor about their health problems." },
+              { icon: "checkup", title: "Health Check-ups", body: "Health check-ups are carried out for patients as needed." },
+              { icon: "medicine", title: "Free Medicine", body: "Necessary medicines are given free of charge, as prescribed by the doctor." },
+              { icon: "relief", title: "Emergency Humanitarian Aid", body: "People in crisis receive the help and relief they need during disasters, accidents and emergencies." },
             ],
           },
           support: {
@@ -1709,23 +1711,23 @@ export const dictionaries: Record<Language, Dictionary> = {
           ],
           targetAudience: "Financially disadvantaged, poor and underprivileged people, and those affected by disasters or accidents",
           budgetItems: ["Medical camp organization", "Treatment and medicine costs", "Emergency humanitarian aid and relief supplies"],
-          area: "Anandabazar (first medical camp); other areas as needed",
-          duration: "Started 17 December 2026, growing into a regular program",
+          area: "Anandabazar and surrounding areas; other areas as needed",
+          duration: "Ongoing; growing into a regular program in phases, as capacity allows",
           faq: [
             {
-              question: "When did this project begin?",
+              question: "What services does this project provide?",
               answer:
-                "Alhamdulillah, the work formally began with the day-long Free Medical Care & Medical Camp 2026, held on Thursday, 17 December 2026, at Anandabazar.",
+                "Free medical camps offer a doctor's consultation, health check-ups as needed and necessary medicines free of charge. Alongside this, people in crisis receive humanitarian aid during disasters, accidents and emergencies.",
             },
             {
-              question: "What services were provided at the camp?",
+              question: "Who can receive these services?",
               answer:
-                "Women, men and elderly people of all ages received, as needed, a doctor's consultation, a health check-up and necessary medicines free of charge. Treatment was given by Dr. Rakibul Hasan (MBBS, Medicine, BCS Health, FCPS), with overall support from Sonatala Ma O Shishu General Hospital.",
+                "Financially disadvantaged, poor and underprivileged people — women, men and elderly people of all ages and walks of life. People affected by disasters or accidents are also covered by our humanitarian aid.",
             },
             {
-              question: "Will there be more medical camps?",
+              question: "Are the medical camps held regularly?",
               answer:
-                "In sha Allah, as our capacity and support grow, we plan to expand this work into regular free medical care. New camps will be announced on our Facebook page and website.",
+                "In sha Allah, as our capacity and support grow, we plan to expand this work into regular free medical care. New camps are announced on our Facebook page and website.",
             },
             {
               question: "I'm a doctor — how can I get involved?",
@@ -1739,14 +1741,14 @@ export const dictionaries: Record<Language, Dictionary> = {
             ...PROJECT_FAQ_EN,
           ],
           impactIntro: {
-            title: "The Start of a New Chapter",
+            title: "Standing by People in Need",
             body:
-              "Alhamdulillah! This project began with its **first day-long free medical camp, held at Anandabazar on 17 December 2026**. The helpless, the underprivileged and ordinary people of the area received **doctor's consultations, health check-ups and necessary medicines** free of charge.\n\nThe camp succeeded thanks to Dr. Rakibul Hasan's dedicated care and the overall support of **Sonatala Ma O Shishu General Hospital**. As capacity allows, we plan to provide **regular medical care** and **humanitarian aid** during disasters, accidents and emergencies.\n\n**Our aim is that people in need get the chance to see a doctor, and that no one is left alone in a time of crisis.**",
+              "When people fall ill, proper treatment and compassion are what they need most. Through this project, the helpless, the underprivileged and ordinary people receive **doctor's consultations, health check-ups and necessary medicines** free of charge.\n\nAs capacity allows, **regular medical care** and **humanitarian aid** during disasters, accidents and emergencies are part of this project.\n\n**Our aim is that people in need get the chance to see a doctor, and that no one is left alone in a time of crisis.**",
           },
           impactStats: [
-            { icon: "milestone", value: "17 Dec 2026", label: "First medical camp", description: "A day-long camp at Anandabazar" },
-            { icon: "camp", value: "Free", label: "Medical camp", description: "For the helpless and underprivileged" },
-            { icon: "medical", value: "Consultation", label: "Treatment & check-ups", description: "Advice from an experienced doctor" },
+            { icon: "camp", value: "Free", label: "Medical camps", description: "For the helpless and underprivileged" },
+            { icon: "medical", value: "Consultation", label: "Doctor's consultation", description: "From experienced doctors" },
+            { icon: "checkup", value: "Check-ups", label: "Health check-ups", description: "As needed" },
             { icon: "medicine", value: "Free", label: "Medicine distribution", description: "Given free of charge as needed" },
             { icon: "relief", value: "Aid", label: "Emergency humanitarian aid", description: "During disasters, accidents and emergencies" },
             { icon: "ongoing", value: "Regular", label: "Expanding the service", description: "As capacity and support grow" },
