@@ -49,15 +49,15 @@ export interface ProjectMedia {
 // priority over `image` when both are set (the image is used as the video's poster frame). Leaving
 // both `null` falls back to a themed placeholder with the category's icon.
 export const projectMedia: ProjectMedia[] = [
-  { image: "/projects/deen-shiksha-o-dawah-mahfil.png", video: null }, // Islamic Education & Dawah
-  { image: "/projects/islamic-education-dawah.jpg", video: null }, // Qur'an & Islamic Teaching
-  { image: "/projects/islami-pathagar-o-prokashona.png", video: null }, // Islamic Library & Publications
-  { image: "/projects/zakat-o-sadaka.png", video: null }, // Zakat & Sadaqah Distribution
-  { image: "/projects/yatim-talibe-ilm-o-daridro.png", video: null }, // Orphans, Students of Knowledge & the Poor
-  { image: "/projects/tube-well-o-jonokollan.png", video: null }, // Tube Wells & Public Welfare
-  { image: "/projects/brikkhoropon.png", video: null }, // Tree Plantation & Eco-Friendly Activities
-  { image: "/projects/free-chikitsha-o-manobik-sahajjo-camp-2026.jpg", video: null }, // Free Medical Care & Humanitarian Aid
-  { image: "/projects/masjid-madrasa-nirman.png", video: null }, // Mosque & Madrasa Construction Support
+  { image: "/projects/deeni-shiksha-o-dawah-card.jpg", video: null }, // Islamic Education & Dawah
+  { image: "/projects/quran-o-deeni-shikkhadan-card.jpg", video: null }, // Qur'an & Islamic Teaching
+  { image: "/projects/islami-pathagar-o-prokashona-card.jpg", video: null }, // Islamic Library & Publications
+  { image: "/projects/zakat-o-sadaka-card.jpg", video: null }, // Zakat & Sadaqah Distribution
+  { image: "/projects/yatim-talibe-ilm-o-daridro-card.jpg", video: null }, // Orphans, Students of Knowledge & the Poor
+  { image: "/projects/tube-well-o-jonokollan-card.jpg", video: null }, // Tube Wells & Public Welfare
+  { image: "/projects/brikkhoropon-card.jpg", video: null }, // Tree Plantation & Eco-Friendly Activities
+  { image: "/projects/free-chikitsha-o-manobik-sahajjo-card.jpg", video: null }, // Free Medical Care & Humanitarian Aid
+  { image: "/projects/masjid-madrasa-nirman-card.jpg", video: null }, // Mosque & Madrasa Construction Support
   { image: "/projects/punorbashon-o-kormosangsthan.png", video: null }, // Rehabilitation & Employment Support
 ];
 
@@ -80,22 +80,17 @@ export const projectMedia: ProjectMedia[] = [
 export type ProjectBanner = string | { src: string; position: string };
 
 export const projectBanners: (ProjectBanner | null)[] = [
-  // 16:9 source with its title in the top third — a centered crop cuts the title off.
-  { src: "/projects/banners/deeni-shiksha-o-dawah.jpg", position: "center top" }, // Islamic Education & Dawah
-  "/projects/banners/quran-o-deeni-shikkhadan.jpg", // Qur'an & Islamic Teaching
-  // 16:9 source with its caption along the bottom edge — a centered crop cuts the caption off.
-  { src: "/projects/banners/islami-pathagar-o-prokashona.png", position: "center bottom" }, // Islamic Library & Publications
-  // 16:9 poster with its title in the top third — a centered crop cuts the title off.
-  { src: "/projects/banners/zakat-o-sadaka.png", position: "center top" }, // Zakat & Sadaqah Distribution
-  // 4:3 photo with windows along the top — anchor below center so the crop shows the relief packs.
-  { src: "/projects/banners/yatim-talibe-ilm-o-daridro.jpg", position: "center 60%" }, // Orphans, Students of Knowledge & the Poor
-  "/projects/banners/tube-well-o-jonokollan.png", // Tube Wells & Public Welfare
-  "/projects/banners/brikkhoropon.jpg", // Tree Plantation & Eco-Friendly Activities
-  // Three-photo strip from the Dec 2026 medical camp; women's faces are blurred in the source photos.
-  "/projects/banners/free-chikitsha-o-manobik-sahajjo.jpg", // Free Medical Care & Humanitarian Aid
-  // Mukundapur Uttarpara Jame Masjid — a small (616px-wide) photo, so it looks soft at full hero width;
-  // swap in a higher-resolution shot when one is available.
-  "/projects/banners/masjid-madrasa-nirman.png", // Mosque & Madrasa Construction Support
+  // Indices 0–8 are three-photo strips (1000 + 460 + 460px, amber dividers) in the same style as the
+  // showcase cards. Recipients' faces (and women's faces) are blurred in the source photos.
+  "/projects/banners/deeni-shiksha-o-dawah-banner.jpg", // Islamic Education & Dawah
+  "/projects/banners/quran-o-deeni-shikkhadan-banner.jpg", // Qur'an & Islamic Teaching
+  "/projects/banners/islami-pathagar-o-prokashona-banner.jpg", // Islamic Library & Publications
+  "/projects/banners/zakat-o-sadaka-banner.jpg", // Zakat & Sadaqah Distribution
+  "/projects/banners/yatim-talibe-ilm-o-daridro-banner.jpg", // Orphans, Students of Knowledge & the Poor
+  "/projects/banners/tube-well-o-jonokollan-banner.jpg", // Tube Wells & Public Welfare
+  "/projects/banners/brikkhoropon-banner.jpg", // Tree Plantation & Eco-Friendly Activities
+  "/projects/banners/free-chikitsha-o-manobik-sahajjo-banner.jpg", // Free Medical Care & Humanitarian Aid
+  "/projects/banners/masjid-madrasa-nirman-banner.jpg", // Mosque & Madrasa Construction Support
   null, // Rehabilitation & Employment Support
 ];
 
