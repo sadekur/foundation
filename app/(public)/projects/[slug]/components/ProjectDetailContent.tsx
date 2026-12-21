@@ -62,6 +62,7 @@ import {
   Snowflake,
   Moon,
   Heart,
+  Activity,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -143,6 +144,7 @@ const IMPACT_ICONS: Record<ProjectImpactIcon, LucideIcon> = {
   training: GraduationCap,
   selfReliance: BadgeCheck,
   marriage: Heart,
+  checkup: Activity,
 };
 
 // Social cards link out to siteConfig's URLs (skipped if an href is ever blanked).
